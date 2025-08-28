@@ -44,7 +44,32 @@ def fast_H(N    : int,
     透镜相位调制作用    : exp(1j*kr*xn(n))
     光波在自由空间中传播: exp(1j*kz*z)
     '''
-    H1  = np.zeros([N,N])
+    H1  = np.zeros((N,N),dtype=np.complex128)
     for n in prange(N):
         H1[n,:] = np.exp(1j*kr*xn[n])*np.exp(1j*kz*z)
     return H1
+
+#计算焦斑光强--点扩散函数PSF
+@jit(nopython=True, parallel=True)
+def fast_PSF(A0: np.ndarray, 
+             Hf2: np.ndarray, 
+             kr: np.ndarray, 
+             n1: np.ndarray) -> np.ndarray:
+    """
+    计算点扩散函数(PSF)
+    
+    参数:
+    A0 : 输入角谱
+    Hf2 : 空间传递函数
+    kr : 频率坐标
+    n1 : 用于计算的索引范围
+    
+    返回:
+    PSF1 : 点扩散函数结果
+    """
+    Nind,N = A0.shape
+    PSF1 = np.zeros((Nind,N),dtype=np.complex128)
+    for n in n1:
+        A1        = A0 * Hf2[n, :]
+        PSF1[:,n] = np.abs(np.trapezoid(A1, kr, axis=1))**2
+    return PSF1

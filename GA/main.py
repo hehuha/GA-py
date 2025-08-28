@@ -11,6 +11,7 @@ la      = 0.488/1.333   #波长/折射率（介质）
 hh      = 4             #焦距步长
 
 #焦点位置
+zf1=2000
 zf2=2000+3
 # zf3=2000+3+hh*1
 # zf4=2000+3+hh*2
@@ -45,14 +46,16 @@ trace       = np.zeros([maxgen,3]) #记录每一代指标
 r_abs   = np.abs(xn)
 t       = np.floor(r_abs/dr).astype(int)
 t       = np.minimum(t,rings-1) # rings-1为Chrom的列数，避免t=200超过最大索引数
-T0      = np.empty([Nind,N])    # 存储每个个体初始波前分布的矩阵
-T0      = Chrom[:,t] #对每一行应用列索引t-> 列表t的范围为0-199对应Chrome的每一列，将t内元素作为列索引在Chrom[:,t]找到元素填入T0
+U0      = np.empty([Nind,N])    # 存储每个个体初始波前分布的矩阵
+U0      = Chrom[:,t] #对每一行应用列索引t-> 列表t的范围为0-199对应Chrome的每一列，将t内元素作为列索引在Chrom[:,t]找到元素填入U0
 
 #FFT->角谱
-T1      = accelerate.fast_ac(T0, kr, xn, Nind, N)
+A0      = accelerate.fast_ac(U0, kr, xn, Nind, N)
 
 #空间传递函数
+zf2      = 2000+3                   # 焦点位置
+Hf2      = accelerate.fast_H(N,kr,kz,xn,zf2)
 
-
+#角谱A(kx,ky,kz)在z=zf2位置
 z       = np.arange(1390,1450,0.05) # 定义了光场强度观察的范围，表示在透镜光场传播方向z轴上的观察范围
 z_l     = z.shape
