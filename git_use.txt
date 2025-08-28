@@ -1,0 +1,5 @@
+git 第一次提交需要执行 git push -u origin main命令 
+将本地的main分支推送到远程origin main中 让本地main记住上游origin/main，之后直接git push/pull
+
+在原有main主分支上可以新建分支branch（点击存储库中git图标）、
+branch相当于试验性修改，对于项目main主线影响较小，可视为做实验验证成功后汇入main中

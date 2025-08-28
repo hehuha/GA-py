@@ -12,10 +12,12 @@ def fun(r       : float,
         dr      : float,
         Chrom   : np.ndarray,
         m       : int,
-        rings   : int) -> float:   
+        rings   : int) -> float:
     r = np.abs(r)
-    if 0<r<rings*dr:
+    if 0<=r<=rings*dr:
         t = int(np.floor(r/dr))
-        if t<rings:
+        if t<rings:         # 令边界上（t = rings）的z赋为0，避免因小数引起的误差条件判断错误
             z = Chrom[m,t]
+        else:
+            z = 0.0
     return z
